@@ -6,8 +6,7 @@
  * Sensitive Dependencies:
  * - The quote is real: Tamás Bodó (Framer template creator, framerpod.com)
  *   tested the /demo in Nov 2026 and gave written permission to quote him and
- *   link his site. He wrote in Hungarian; this is our translation, and the
- *   label says so. He is a tester, not a customer: never present this as a
+ *   link his site. He wrote in Hungarian; this is our translation. He is a tester, not a customer: never present this as a
  *   customer story or a usage result.
  */
 export function TesterQuote() {
@@ -26,8 +25,7 @@ export function TesterQuote() {
                     className="underline underline-offset-2 hover:text-primary transition-colors"
                 >
                     framerpod.com
-                </a>{" "}
-                &middot; translated from Hungarian
+                </a>
             </figcaption>
         </figure>
     );
