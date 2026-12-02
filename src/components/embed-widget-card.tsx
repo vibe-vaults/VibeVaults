@@ -14,7 +14,7 @@ import { Check, Copy, Code, Zap, CircleCheck, CircleDashed, TriangleAlert } from
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ActivateWidgetButton } from '@/components/activate-widget-button'
 import { Badge } from '@/components/ui/badge'
-import type { WidgetEmbedState } from '@/lib/widget-embed-state'
+import { AD_BLOCKER_HINT, type WidgetEmbedState } from '@/lib/widget-embed-state'
 import { useWidgetEmbedDetected } from '@/hooks/use-widget-embed-detected'
 
 const EMBED_PILL: Record<WidgetEmbedState, { label: string; Icon: typeof Check; className: string }> = {
@@ -114,9 +114,12 @@ export function EmbedWidgetCard({ project, embedState: serverEmbedState }: Embed
                         // Hidden, not disabled: before the snippet is live the
                         // activation link lands on a page with nothing to plant
                         // the token, so the click would silently do nothing.
+                        <>
                         <p data-testid="activate-widget-waiting" className="text-sm text-blue-700/80">
                             Activate becomes available once the widget loads on your site. Open your site after pasting the snippet.
                         </p>
+                        <p data-testid="activate-widget-adblock-hint" className="text-xs text-blue-700/70 mt-2">{AD_BLOCKER_HINT}</p>
+                        </>
                     ) : (
                         <>
                             <p className="text-sm text-blue-700/80 mb-3">

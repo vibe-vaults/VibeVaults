@@ -6,7 +6,7 @@
  *
  * Sensitive Dependencies:
  * - Detection is `projects.widget_last_seen_at`, stamped by the unauthenticated
- *   heartbeat (`src/app/api/widget/heartbeat/route.ts`) on every page load.
+ *   embed check (`src/app/api/widget/installed/route.ts`) on every page load.
  * - The detected flag is stored per project id, so a different project id (the
  *   dialog creating a second project) starts undetected without a reset effect
  *   (this repo's lint forbids synchronous setState inside an effect).

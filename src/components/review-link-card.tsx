@@ -10,7 +10,7 @@
  * - setReviewFeedbackPaused server action (user-scoped, RLS-enforced).
  * - projects.review_token / review_feedback_paused / widget_last_seen_at from
  *   the server component's user-scoped `select('*')` on the project-settings
- *   page (widget_last_seen_at is stamped by the widget heartbeat).
+ *   page (widget_last_seen_at is stamped by the widget embed check).
  */
 'use client'
 

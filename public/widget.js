@@ -21,7 +21,7 @@
     const API_IDENTITY_EXCHANGE = `${origin}/api/widget/identity/exchange`;
     const API_ERRORS = `${origin}/api/widget/errors`;
     const API_CAPTURE_INFO = `${origin}/api/widget/capture-info`;
-    const API_HEARTBEAT = `${origin}/api/widget/heartbeat`;
+    const API_INSTALLED = `${origin}/api/widget/installed`;
 
     // --- Transport ---
     // Every widget API call goes through widgetFetch(). Normally that is plain
@@ -1524,18 +1524,15 @@
       return widgetToken ? loadConfig() : false;
     };
 
-    // Embed heartbeat: tells the dashboard the snippet is live on this page.
+    // Embed check: tells the dashboard the snippet is live on this page.
     // Deliberately outside the token branch — an anonymous visitor (including
     // the owner right after pasting the snippet) makes no other request, so
     // without this the dashboard could never confirm the embed. Fire-and-
-    // forget: the widget's behaviour must not depend on it.
+    // forget: the widget's behaviour must not depend on it. A plain fetch to a
+    // neutral path, not sendBeacon to "/heartbeat": ad blockers dropped that,
+    // which left the dashboard stuck on "Not detected".
     if (!demoBackend) try {
-      const beacon = `${API_HEARTBEAT}?key=${encodeURIComponent(apiKey)}`;
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(beacon);
-      } else {
-        fetch(beacon, { method: 'POST', keepalive: true }).catch(() => {});
-      }
+      fetch(`${API_INSTALLED}?key=${encodeURIComponent(apiKey)}`, { method: 'POST', keepalive: true }).catch(() => {});
     } catch (_) { /* never block the widget on telemetry */ }
 
     const identityReady = bootstrapIdentity();
@@ -2004,8 +2001,14 @@
       const canvasColor = pageCanvasColor();
       const captureOptions = {
         backgroundColor: canvasColor,
-        exclude: ['#vibe-vaults-widget-host'],
-        excludeMode: 'remove',
+        // Drop the widget's own host via `filter`, NOT `exclude` +
+        // `excludeMode: 'remove'`: that mode also runs a shrink pass that
+        // clamps the capture height to body's in-flow children, skipping
+        // absolute/fixed ones. On an app shell whose content is positioned
+        // (header in flow, main panel absolute) the screenshot came back as
+        // the header plus a wall of the canvas colour.
+        filter: (el) => el.id !== 'vibe-vaults-widget-host',
+        filterMode: 'remove',
         embedFonts: true,
         localFonts: true
       };
@@ -2088,9 +2091,16 @@
 
         const runCapture = () => {
           try {
-            window.snapdom.toCanvas(document.body, captureOptions).then((fullCanvas) => {
+            // snapdom's canvas starts at body's own border box (not the
+            // document origin, so a body margin is not in it) and is as wide as
+            // the widest of body and the document. Measured before the async
+            // capture, in the same frame as the pin point.
+            const body = document.body;
+            const bodyRect = body.getBoundingClientRect();
+            const capturedWidth = Math.max(body.offsetWidth, body.scrollWidth, document.documentElement.scrollWidth) || 1;
+            window.snapdom.toCanvas(body, captureOptions).then((fullCanvas) => {
               // Crop to visible viewport
-              const scale = fullCanvas.width / document.body.scrollWidth;
+              const scale = fullCanvas.width / capturedWidth;
               const vw = window.innerWidth;
               const vh = window.innerHeight;
               const cropped = document.createElement('canvas');
@@ -2102,7 +2112,10 @@
               ctx.fillRect(0, 0, cropped.width, cropped.height);
               ctx.fillStyle = canvasColor;
               ctx.fillRect(0, 0, cropped.width, cropped.height);
-              ctx.drawImage(fullCanvas, Math.round(window.scrollX * scale), Math.round(window.scrollY * scale), Math.round(vw * scale), Math.round(vh * scale), 0, 0, cropped.width, cropped.height);
+              // Place the whole capture where body sits in the viewport; the
+              // cropped canvas clips the rest. bodyRect is viewport-relative, so
+              // scrolling is already in it.
+              ctx.drawImage(fullCanvas, Math.round(bodyRect.left * scale), Math.round(bodyRect.top * scale));
 
               // Annotations are viewport-relative, so they map directly onto the
               // cropped viewport image.
@@ -2123,7 +2136,7 @@
 
         if (!window.snapdom) {
           const script = document.createElement('script');
-          script.src = 'https://cdn.jsdelivr.net/npm/@zumer/snapdom@2.9.0/dist/snapdom.js';
+          script.src = 'https://cdn.jsdelivr.net/npm/@zumer/snapdom@3.8.3/dist/snapdom.js';
           script.onload = runCapture;
           script.onerror = () => fail(new Error('snapdom failed to load'));
           document.head.appendChild(script);

@@ -235,8 +235,8 @@ export type WidgetEmbedStatus = { embedded: boolean };
 /**
  * Has `public/widget.js` been seen loading on this project's site yet?
  * Backs the embed step of the create-project dialog (polled) and gates the
- * shareable review link. Stamped by the widget heartbeat — see
- * `src/app/api/widget/heartbeat/route.ts`.
+ * shareable review link. Stamped by the widget embed check, see
+ * `src/app/api/widget/installed/route.ts`.
  */
 export async function getWidgetEmbedStatus(projectId: string): Promise<WidgetEmbedStatus> {
     if (!projectId) return { embedded: false };

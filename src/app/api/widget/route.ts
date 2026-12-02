@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         return corsError(error ?? "Unauthorized", status);
     }
 
-    // Best-effort embed heartbeat: the dashboard uses widget_last_seen_at to
+    // Best-effort embed stamp: the dashboard uses widget_last_seen_at to
     // warn when a review link is being shared for a site that never loaded
     // the widget. Config GET fires once per widget load, so this is cheap.
     createAdminClient()
