@@ -4,7 +4,7 @@
  * by `getWidgetEmbedState()`: never seen -> "Not detected", seen within 7 days
  * -> "Embedded", older -> "Not seen in 7 days". Also pins that "Activate widget"
  * is hidden until the widget is detected, and that it appears without a
- * reload once the heartbeat lands (the card polls getWidgetEmbedStatus).
+ * reload once the embed check lands (the card polls getWidgetEmbedStatus).
  *
  * Sensitive Dependencies:
  * - Mutates the seed project's `widget_last_seen_at`; saved in beforeAll and
@@ -84,7 +84,7 @@ test.describe('Embed widget status pill', () => {
         await page.goto('/dashboard/project-settings');
         await expect(page.getByTestId('activate-widget-waiting')).toBeVisible({ timeout: 10_000 });
 
-        // What the heartbeat does when the snippet first loads on the site.
+        // What the embed check does when the snippet first loads on the site.
         await supabaseAdmin.from('projects').update({ widget_last_seen_at: new Date().toISOString() }).eq('id', projectId);
 
         await expect(page.getByRole('button', { name: /activate widget/i })).toBeVisible({ timeout: 10_000 });

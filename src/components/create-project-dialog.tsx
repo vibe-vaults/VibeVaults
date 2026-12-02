@@ -1,4 +1,5 @@
 'use client';
+import { AD_BLOCKER_HINT } from '@/lib/widget-embed-state'
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -40,7 +41,7 @@ export function CreateProjectDialog({ open, onOpenChange, workspaceId }: CreateP
     }, [open]);
 
     // Whether widget.js has been seen loading on the new project's site.
-    // Stamped by the widget heartbeat, so it flips on its own once the customer
+    // Stamped by the widget embed check, so it flips on its own once the customer
     // pastes the snippet (no "I've done it" button to lie to). Polls only while
     // the embed step is on screen.
     const embedded = useWidgetEmbedDetected(open && created ? created.id : null);
@@ -158,6 +159,7 @@ export function CreateProjectDialog({ open, onOpenChange, workspaceId }: CreateP
                                     <Loader2 className="w-4 h-4 animate-spin shrink-0 text-gray-400" />
                                     Waiting for the widget to load on your site…
                                 </p>
+                                <p className="text-xs text-gray-500 mt-1">{AD_BLOCKER_HINT}</p>
                                 <p className="text-xs text-gray-500 mt-1">
                                     You can close this and finish later — the snippet is always in{' '}
                                     <Link

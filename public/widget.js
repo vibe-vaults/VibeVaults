@@ -21,7 +21,7 @@
     const API_IDENTITY_EXCHANGE = `${origin}/api/widget/identity/exchange`;
     const API_ERRORS = `${origin}/api/widget/errors`;
     const API_CAPTURE_INFO = `${origin}/api/widget/capture-info`;
-    const API_HEARTBEAT = `${origin}/api/widget/heartbeat`;
+    const API_INSTALLED = `${origin}/api/widget/installed`;
 
     // --- Transport ---
     // Every widget API call goes through widgetFetch(). Normally that is plain
@@ -1524,18 +1524,15 @@
       return widgetToken ? loadConfig() : false;
     };
 
-    // Embed heartbeat: tells the dashboard the snippet is live on this page.
+    // Embed check: tells the dashboard the snippet is live on this page.
     // Deliberately outside the token branch — an anonymous visitor (including
     // the owner right after pasting the snippet) makes no other request, so
     // without this the dashboard could never confirm the embed. Fire-and-
-    // forget: the widget's behaviour must not depend on it.
+    // forget: the widget's behaviour must not depend on it. A plain fetch to a
+    // neutral path, not sendBeacon to "/heartbeat": ad blockers dropped that,
+    // which left the dashboard stuck on "Not detected".
     if (!demoBackend) try {
-      const beacon = `${API_HEARTBEAT}?key=${encodeURIComponent(apiKey)}`;
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(beacon);
-      } else {
-        fetch(beacon, { method: 'POST', keepalive: true }).catch(() => {});
-      }
+      fetch(`${API_INSTALLED}?key=${encodeURIComponent(apiKey)}`, { method: 'POST', keepalive: true }).catch(() => {});
     } catch (_) { /* never block the widget on telemetry */ }
 
     const identityReady = bootstrapIdentity();

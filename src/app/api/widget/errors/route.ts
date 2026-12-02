@@ -8,7 +8,7 @@
  */
 import { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { corsHeaders, corsError, corsSuccess, optionsResponse, isRateLimited } from "@/lib/widget-helpers";
+import { corsError, corsSuccess, optionsResponse, isRateLimited } from "@/lib/widget-helpers";
 
 export async function OPTIONS() {
     return optionsResponse();

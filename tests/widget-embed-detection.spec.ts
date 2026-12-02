@@ -3,7 +3,8 @@
  *
  * This flag decides two visible things — whether the post-create dialog can
  * offer "Activate widget", and whether the Shareable Review Link card appears
- * at all. It is stamped by an unauthenticated heartbeat from `widget.js`,
+ * at all. It is stamped by an unauthenticated embed check from `widget.js`
+ * (`/api/widget/installed`; the old `/api/widget/heartbeat` path still works),
  * and that detail is load-bearing: the config GET also stamps it, but only
  * after a token authenticates, so on its own it could never observe a freshly
  * pasted snippet — which is the exact moment the dashboard needs to detect.
@@ -33,16 +34,16 @@ test.afterAll(async () => {
         .from('projects').update({ widget_last_seen_at: savedLastSeen }).eq('id', seed.projectId);
 });
 
-test.describe('heartbeat', () => {
+test.describe('embed check', () => {
     test.use({ storageState: AUTH_FILES.empty });
 
-    test('an unauthenticated heartbeat stamps widget_last_seen_at', async ({ request }) => {
+    test('an unauthenticated embed check stamps widget_last_seen_at', async ({ request }) => {
         const seed = getSeedResult();
         await supabaseAdmin
             .from('projects').update({ widget_last_seen_at: null }).eq('id', seed.projectId);
 
         // No session, no bearer token — exactly how an anonymous page load hits it.
-        const res = await request.post(`/api/widget/heartbeat?key=${seed.apiKey}`);
+        const res = await request.post(`/api/widget/installed?key=${seed.apiKey}`);
         expect(res.status()).toBe(204);
 
         const { data } = await supabaseAdmin
@@ -51,8 +52,22 @@ test.describe('heartbeat', () => {
     });
 
     test('a missing key is rejected', async ({ request }) => {
-        const res = await request.post('/api/widget/heartbeat');
+        const res = await request.post('/api/widget/installed');
         expect(res.status()).toBe(400);
+    });
+
+    // Tabs that loaded widget.js before the rename still call the old path.
+    test('the legacy heartbeat path still stamps widget_last_seen_at', async ({ request }) => {
+        const seed = getSeedResult();
+        await supabaseAdmin
+            .from('projects').update({ widget_last_seen_at: null }).eq('id', seed.projectId);
+
+        const res = await request.post(`/api/widget/heartbeat?key=${seed.apiKey}`);
+        expect(res.status()).toBe(204);
+
+        const { data } = await supabaseAdmin
+            .from('projects').select('widget_last_seen_at').eq('id', seed.projectId).single();
+        expect(data!.widget_last_seen_at).not.toBeNull();
     });
 });
 
