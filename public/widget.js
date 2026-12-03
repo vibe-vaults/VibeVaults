@@ -473,6 +473,20 @@
     host.id = 'vibe-vaults-widget-host';
     const shadow = host.attachShadow({ mode: 'open' });
 
+    // Keyboard isolation. Key events are `composed`, so a keystroke typed into
+    // the widget's composer or reply box crosses the shadow boundary, is
+    // retargeted to the host element, and bubbles on to the customer's own
+    // document/window listeners. Sites with keyboard shortcuts (an Angular app
+    // reported exactly this) then fire their hotkeys while a client is typing
+    // feedback. Stopping propagation at the shadow root, in the bubble phase,
+    // runs AFTER every handler inside the widget (composer Ctrl+Enter/Escape,
+    // reply Enter, drag-handle arrows) and BEFORE anything on the page.
+    // Page listeners registered in the capture phase still see the event; the
+    // widget cannot outrun those without also blinding its own handlers.
+    for (const type of ['keydown', 'keyup', 'keypress']) {
+      shadow.addEventListener(type, (e) => e.stopPropagation());
+    }
+
     // Stacking is set INLINE and !important, not via the `:host` rule below.
     // `:host` has lower specificity than any rule in the customer's own
     // stylesheet that matches this element, so a page-level `div { z-index }`
@@ -1997,6 +2011,86 @@
       return isPainted(bodyBg) ? bodyBg : '#ffffff';
     };
 
+    // Ligature icon fonts (Material Icons / Material Symbols, i.e. Angular's
+    // <mat-icon>) are text like "home" that the font turns into a glyph.
+    // snapdom only rasterizes them for the exact `.material-icons` class or
+    // `material-symbols-*`, so two common Angular Material forms came out
+    // wrong in screenshots (reported by a trialing agency's Angular app):
+    //   1. The Outlined / Round / Sharp / Two-tone sets
+    //      (`material-icons-outlined` ...) rendered as clipped raw text ("de").
+    //   2. `<mat-icon fontIcon="menu">`, whose glyph comes from
+    //      `::before { content: attr(fontIcon) }`, vanished entirely.
+    // This snapdom plugin runs on the clone, before snapdom's own icon pass:
+    // case 1 just opts the clone into that pass; case 2 has no text for the
+    // pass to read, so the glyph is drawn here from the live, already-loaded
+    // font and the clone's ::before is suppressed. The live page is untouched.
+    const ICON_FONT_RE = /material\s*(icons|symbols)/i;
+    const ICON_LIGATURE_RE = /^[a-z0-9_]{1,40}$/i;
+    const SNAPDOM_ICON_SELECTOR = '.material-icons, [class*="material-symbols"]';
+    const rasterizeIconGlyph = async (text, cs) => {
+      const size = parseFloat(cs.fontSize) || 24;
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+      try { await document.fonts.load(font, text); } catch (_) { /* draw with what is loaded */ }
+      const ratio = Math.max(1, window.devicePixelRatio || 1) * 2;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = font;
+      const width = Math.max(1, Math.ceil(ctx.measureText(text).width));
+      canvas.width = width * ratio;
+      canvas.height = size * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.font = font;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = cs.color;
+      ctx.fillText(text, 0, 0);
+      const img = document.createElement('img');
+      img.src = canvas.toDataURL();
+      img.alt = text;
+      img.style.cssText = `display:inline-block;width:${width}px;height:${size}px;vertical-align:${cs.verticalAlign || 'baseline'}`;
+      return img;
+    };
+    // Chrome and WebKit resolve `content: attr(x)` to a quoted string in
+    // getComputedStyle; Firefox reports it as written, `attr(x)`.
+    const pseudoContentText = (el, content) => {
+      const quoted = /^["'](.*)["']$/.exec(content || '');
+      if (quoted) return quoted[1];
+      const attr = /^attr\(\s*([\w-]+)\s*\)$/i.exec(content || '');
+      return attr ? el.getAttribute(attr[1]) : null;
+    };
+    const ligatureIconPlugin = {
+      name: 'vv-ligature-icons',
+      async afterClone(ctx) {
+        let suppressedPseudo = false;
+        for (const [clone, orig] of ctx.nodeMap) {
+          if (!clone || clone.nodeType !== 1 || !orig || orig.nodeType !== 1 || orig.childElementCount !== 0) continue;
+          try {
+            const ownText = (orig.textContent || '').trim();
+            if (ownText) {
+              if (ICON_LIGATURE_RE.test(ownText) && !clone.matches(SNAPDOM_ICON_SELECTOR)
+                && ICON_FONT_RE.test(getComputedStyle(orig).fontFamily)) {
+                clone.classList.add('material-icons');
+              }
+              continue;
+            }
+            // Only icon-shaped elements pay for the pseudo-element lookup.
+            if (!orig.hasAttribute('fonticon') && !/icon|symbol/i.test(orig.getAttribute('class') || '')) continue;
+            const before = getComputedStyle(orig, '::before');
+            const glyph = pseudoContentText(orig, before.content);
+            if (!glyph || !ICON_LIGATURE_RE.test(glyph) || !ICON_FONT_RE.test(before.fontFamily)) continue;
+            clone.textContent = '';
+            clone.appendChild(await rasterizeIconGlyph(glyph, before));
+            clone.classList.add('vv-icon-no-before');
+            suppressedPseudo = true;
+          } catch (_) { /* one odd icon must not break the screenshot */ }
+        }
+        if (suppressedPseudo) {
+          const style = document.createElement('style');
+          style.textContent = '.vv-icon-no-before::before{content:none!important;display:none!important}';
+          ctx.clone.appendChild(style);
+        }
+      }
+    };
+
     const captureViewport = ({ highlightRect = null, pinPoint = null } = {}) => {
       const canvasColor = pageCanvasColor();
       const captureOptions = {
@@ -2010,7 +2104,7 @@
         filter: (el) => el.id !== 'vibe-vaults-widget-host',
         filterMode: 'remove',
         embedFonts: true,
-        localFonts: true
+        plugins: [ligatureIconPlugin]
       };
 
       // Telemetry: emits a beacon with browser + GPU info on every screenshot
@@ -2863,7 +2957,7 @@
       if (!pinOverlay) return;
       pinOverlay.nodes.forEach((n) => n.remove());
       if (pinOverlay.frame) cancelAnimationFrame(pinOverlay.frame);
-      document.removeEventListener('keydown', pinOverlay.onKeyDown);
+      document.removeEventListener('keydown', pinOverlay.onKeyDown, true);
       pinOverlay = null;
     };
 
@@ -2931,7 +3025,10 @@
         if (expandedCluster !== null) { expandedCluster = null; paintLivePins(); return; }
         disarmPin();
       };
-      document.addEventListener('keydown', state.onKeyDown);
+      // Capture phase: focus may still be inside the widget (the Pin button
+      // that armed this), and the shadow root stops key events from bubbling
+      // out to the document.
+      document.addEventListener('keydown', state.onKeyDown, true);
       pinOverlay = state;
     };
 
