@@ -1,6 +1,6 @@
 import { TIER_DISPLAY, YEARLY_DISCOUNT } from "@/lib/tier-config";
 import { docsPages } from "@/lib/docs-data";
-import { allComparisons } from "@/lib/compare-data";
+import { allComparisons, BEST_TOOLS_PATH } from "@/lib/compare-data";
 import { SETUP_CALL_URL, STATUS_PAGE_URL } from "@/lib/contact-links";
 
 /**
@@ -84,6 +84,7 @@ ${comparisons}
 - [For Framer sites](${url("/framer")}): client feedback on published Framer sites, setup in three steps
 - [Documentation](${url("/docs")}): setup and how the widget works
 - [Comparisons](${url("/compare")}): VibeVaults compared with other visual feedback tools
+- [Best website feedback tools](${url(BEST_TOOLS_PATH)}): every tool above ranked on one page, with prices, client setup and console logs
 - [Widget access recovery](${url("/access")}): for invited clients and team members who lost their widget access link
 - [Start the free trial](${url("/auth/register")}): 14 days, no credit card
 - [Sign in](${url("/auth/login")}): for existing customers
