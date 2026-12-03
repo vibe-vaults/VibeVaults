@@ -473,6 +473,20 @@
     host.id = 'vibe-vaults-widget-host';
     const shadow = host.attachShadow({ mode: 'open' });
 
+    // Keyboard isolation. Key events are `composed`, so a keystroke typed into
+    // the widget's composer or reply box crosses the shadow boundary, is
+    // retargeted to the host element, and bubbles on to the customer's own
+    // document/window listeners. Sites with keyboard shortcuts (an Angular app
+    // reported exactly this) then fire their hotkeys while a client is typing
+    // feedback. Stopping propagation at the shadow root, in the bubble phase,
+    // runs AFTER every handler inside the widget (composer Ctrl+Enter/Escape,
+    // reply Enter, drag-handle arrows) and BEFORE anything on the page.
+    // Page listeners registered in the capture phase still see the event; the
+    // widget cannot outrun those without also blinding its own handlers.
+    for (const type of ['keydown', 'keyup', 'keypress']) {
+      shadow.addEventListener(type, (e) => e.stopPropagation());
+    }
+
     // Stacking is set INLINE and !important, not via the `:host` rule below.
     // `:host` has lower specificity than any rule in the customer's own
     // stylesheet that matches this element, so a page-level `div { z-index }`
@@ -2863,7 +2877,7 @@
       if (!pinOverlay) return;
       pinOverlay.nodes.forEach((n) => n.remove());
       if (pinOverlay.frame) cancelAnimationFrame(pinOverlay.frame);
-      document.removeEventListener('keydown', pinOverlay.onKeyDown);
+      document.removeEventListener('keydown', pinOverlay.onKeyDown, true);
       pinOverlay = null;
     };
 
@@ -2931,7 +2945,10 @@
         if (expandedCluster !== null) { expandedCluster = null; paintLivePins(); return; }
         disarmPin();
       };
-      document.addEventListener('keydown', state.onKeyDown);
+      // Capture phase: focus may still be inside the widget (the Pin button
+      // that armed this), and the shadow root stops key events from bubbling
+      // out to the document.
+      document.addEventListener('keydown', state.onKeyDown, true);
       pinOverlay = state;
     };
 
