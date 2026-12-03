@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MousePointerClick } from "lucide-react";
-import { allComparisons } from "@/lib/compare-data";
+import { allComparisons, BEST_TOOLS_PATH } from "@/lib/compare-data";
 
 export const metadata: Metadata = {
     title: "Compare VibeVaults to Other Feedback Tools",
@@ -41,6 +41,12 @@ export default function CompareHubPage() {
                 ))}
             </div>
             <p className="mt-12 text-center text-gray-500">
+                Want every tool on one page?{" "}
+                <Link href={BEST_TOOLS_PATH} className="font-semibold text-primary hover:underline">
+                    The best website feedback tools in 2026
+                </Link>
+            </p>
+            <p className="mt-4 text-center text-gray-500">
                 Rather see it for yourself?{" "}
                 <Link
                     href="/demo"

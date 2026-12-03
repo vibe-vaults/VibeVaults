@@ -1,6 +1,8 @@
 /**
  * Main Responsibility: Content model + data for the /compare/* SEO pages
- * (VibeVaults vs BugHerd, vs Marker.io). All page copy lives here so pages
+ * (VibeVaults vs BugHerd, vs Marker.io, ...) and for the
+ * /best-website-feedback-tools listicle, which reads the same rows so a price
+ * change updates every page at once. All page copy lives here so pages
  * stay data-driven and easy to edit without touching layout.
  * Sensitive Dependencies: Competitor pricing/features were verified from the
  * competitors' own pricing pages in November 2026. Re-verify before major edits; the
@@ -30,6 +32,8 @@ export interface VibeWin {
 export interface ComparisonData {
     slug: string;
     competitorName: string;
+    /** One line for the /best-website-feedback-tools listicle: who this tool suits best. */
+    bestFor: string;
     metaTitle: string;
     metaDescription: string;
     hubBlurb: string;
@@ -44,9 +48,21 @@ export interface ComparisonData {
     faqs: CompareFaq[];
 }
 
+/**
+ * How clients reach the VibeVaults widget, shared by every comparison so the
+ * claim cannot drift. Two ways in: an email invite, or the project's shareable
+ * review link (name + email, no account). Visitors with neither see nothing.
+ */
+const VV_CLIENT_SETUP = "Invite or review link, no account, no extension";
+const VV_CLIENT_ACCESS_ANSWER =
+    "No. Clients join through an email invite or the project's shareable review link, where they enter a name and email, once per device, and the widget appears on the site. They never create an account or install an extension. Visitors without an invite or the link see nothing, so the feedback stays private to the people you chose.";
+const VV_PRIVATE_BODY =
+    "Clients join through an email invite or one shareable review link, with nothing to install. Visitors without an invite or the link see nothing at all, so the feedback surface stays private to the people you chose.";
+
 export const bugherdComparison: ComparisonData = {
     slug: "bugherd-alternative",
     competitorName: "BugHerd",
+    bestFor: "Teams that run client feedback as a bug-tracker backlog with many integrations",
     metaTitle: "BugHerd Alternative for Agencies: VibeVaults vs BugHerd",
     metaDescription:
         "Looking for a BugHerd alternative? VibeVaults is a simpler, conversation-first visual feedback widget with unlimited clients on every plan from $29/mo. See the honest comparison.",
@@ -62,7 +78,7 @@ export const bugherdComparison: ComparisonData = {
         "Your team runs on a bug tracker and wants client feedback as tickets on a kanban board, synced with 20+ tools, plus extras like video feedback and a public feedback mode.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$50/mo" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "No account; browser extension for live sites" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; browser extension for live sites" },
         { label: "Console logs captured", vibevaults: true, competitor: false },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "20+; Jira and Linear from Premium ($150/mo)" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "Unlimited (all plans)" },
@@ -74,7 +90,7 @@ export const bugherdComparison: ComparisonData = {
         "20+ integrations (Jira, Trello, Asana, ClickUp, GitHub, Linear, Slack) if your workflow lives in a bug tracker. Jira, Linear, Asana and ClickUp need the Premium plan.",
         "A kanban task board for teams that manage feedback as a formal backlog.",
         "Extra capture modes like video feedback and inline text-edit suggestions.",
-        "A public feedback mode for collecting input from any anonymous visitor (VibeVaults is invite-only by design).",
+        "A public feedback mode for collecting input from any anonymous visitor (VibeVaults shows its widget only to people you invite or send the review link to).",
         "Years of maturity, a large user base, and an established track record.",
     ],
     vibevaultsWins: [
@@ -91,8 +107,8 @@ export const bugherdComparison: ComparisonData = {
             body: "Every plan includes unlimited clients and unlimited feedback, with no per-seat client fees. Ten team members cost $49/mo on VibeVaults Pro versus $80/mo on BugHerd Studio.",
         },
         {
-            title: "No browser extension, invite-only by design",
-            body: "Your clients click one invite link and start, with nothing to install. Uninvited visitors see nothing at all, so the feedback surface stays private to the people you chose.",
+            title: "No browser extension, private by default",
+            body: VV_PRIVATE_BODY,
         },
         {
             title: "Console logs on every report",
@@ -106,7 +122,7 @@ export const bugherdComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension. Uninvited visitors see nothing, because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults integrate with Jira or Trello?",
@@ -126,6 +142,7 @@ export const bugherdComparison: ComparisonData = {
 export const markerComparison: ComparisonData = {
     slug: "marker-io-alternative",
     competitorName: "Marker.io",
+    bestFor: "QA and product teams working in Jira, GitHub, GitLab or Linear",
     metaTitle: "Marker.io Alternative for Agencies: VibeVaults vs Marker.io",
     metaDescription:
         "Looking for a Marker.io alternative? VibeVaults is a simpler, conversation-first feedback widget with console logs on every plan, from $29/mo. See the honest comparison.",
@@ -141,7 +158,7 @@ export const markerComparison: ComparisonData = {
         "You have a QA or product team working out of Jira, GitHub, GitLab or Linear, and you want session replay and reports that land straight in that tracker.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$59/mo" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "No account; widget, extension or WP plugin" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; widget, extension or WP plugin" },
         { label: "Console logs captured", vibevaults: true, competitor: "Team plan and up ($199/mo)" },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Trello, GitHub, Linear on Starter; Jira from Team" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "10 on Starter, 50 on Team" },
@@ -170,8 +187,8 @@ export const markerComparison: ComparisonData = {
             body: "VibeVaults starts at $29/month with console logs included. Marker.io Starter is $59/month and leaves out console logs and session replay, which start on Team at $199/month. Both entry plans fit a team of 3.",
         },
         {
-            title: "No browser extension, invite-only by design",
-            body: "Your clients click one invite link and start, with nothing to install. Uninvited visitors see nothing at all, so the feedback surface stays private to the people you chose.",
+            title: "No browser extension, private by default",
+            body: VV_PRIVATE_BODY,
         },
     ],
     faqs: [
@@ -181,7 +198,7 @@ export const markerComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension. Uninvited visitors see nothing, because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "How does VibeVaults pricing compare with Marker.io?",
@@ -201,11 +218,12 @@ export const markerComparison: ComparisonData = {
 export const userbackComparison: ComparisonData = {
     slug: "userback-alternative",
     competitorName: "Userback",
+    bestFor: "Product teams that want a free plan, session replay and a mobile SDK",
     metaTitle: "Userback Alternative for Agencies: VibeVaults vs Userback",
     metaDescription:
-        "Looking for a Userback alternative? VibeVaults is a simpler, real-time, invite-only feedback widget with console logs captured on every plan. See the honest comparison.",
+        "Looking for a Userback alternative? VibeVaults is a simpler, real-time, private-by-default feedback widget with console logs captured on every plan. See the honest comparison.",
     hubBlurb:
-        "A kanban feedback board with a free tier vs a simpler, real-time, invite-only feedback widget. See where each fits.",
+        "A kanban feedback board with a free tier vs a simpler, real-time, private-by-default feedback widget. See where each fits.",
     heroKicker: "VibeVaults vs Userback",
     heroTitle: "A simpler Userback alternative, built for the client conversation",
     heroSubtitle:
@@ -216,7 +234,7 @@ export const userbackComparison: ComparisonData = {
         "You want to start on a free plan, or you are a product team managing feedback as a backlog, with a kanban board, session replay and a mobile SDK.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$49/mo (free plan exists)" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "No account; widget or browser extension" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; widget or browser extension" },
         { label: "Console logs captured", vibevaults: true, competitor: "Business plan and up" },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Zapier on Team; Jira and ClickUp 2-way from Business" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "2 to 50 by tier" },
@@ -237,8 +255,8 @@ export const userbackComparison: ComparisonData = {
             body: "Each piece of feedback opens a live thread on the exact spot on the site, and you reply in real time in the same widget the client is already using. Userback organizes feedback into a kanban backlog; VibeVaults keeps it a conversation.",
         },
         {
-            title: "Invite-only out of the box",
-            body: "VibeVaults is invite-only by default: each client gets a per-device link, and nobody else can see the widget, with zero setup. Userback's widget is open to all visitors by default, and making it private means configuring a logged-in-only mode or SSO on a higher plan.",
+            title: "Private out of the box",
+            body: "VibeVaults is private by default: only people you invite or send the review link to can see the widget, with zero setup. Userback's widget is open to all visitors by default, and making it private means configuring a logged-in-only mode or SSO on a higher plan.",
         },
         {
             title: "Console logs on every plan",
@@ -256,15 +274,15 @@ export const userbackComparison: ComparisonData = {
     faqs: [
         {
             question: "Is VibeVaults a good Userback alternative?",
-            answer: "Yes, if you want feedback to be a real-time, invite-only conversation on the live site, with console logs captured on every plan and less tool to learn. Userback is the stronger choice if you specifically need a free tier, session replay, a kanban backlog, or a mobile SDK.",
+            answer: "Yes, if you want feedback to be a real-time, private conversation on the live site, with console logs captured on every plan and less tool to learn. Userback is the stronger choice if you specifically need a free tier, session replay, a kanban backlog, or a mobile SDK.",
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults have a free tier like Userback?",
-            answer: "No, and we would rather be upfront about it. VibeVaults is paid-only, starting at $29/month with a 14-day free trial (no card). Userback has a free Forever tier, though its free plan only keeps feedback available for 7 days, while VibeVaults never limits how long your feedback stays available. If a permanent free plan is essential, Userback wins there; VibeVaults' edge is the real-time model, invite-only privacy, console logs on every plan, and feedback that never expires.",
+            answer: "No, and we would rather be upfront about it. VibeVaults is paid-only, starting at $29/month with a 14-day free trial (no card). Userback has a free Forever tier, though its free plan only keeps feedback available for 7 days, while VibeVaults never limits how long your feedback stays available. If a permanent free plan is essential, Userback wins there; VibeVaults' edge is the real-time model, private-by-default access, console logs on every plan, and feedback that never expires.",
         },
         {
             question: "Does VibeVaults capture console logs?",
@@ -280,11 +298,12 @@ export const userbackComparison: ComparisonData = {
 export const usersnapComparison: ComparisonData = {
     slug: "usersnap-alternative",
     competitorName: "Usersnap",
+    bestFor: "Product teams collecting feedback from their own users",
     metaTitle: "Usersnap Alternative for Agencies: VibeVaults vs Usersnap",
     metaDescription:
-        "Looking for a Usersnap alternative? VibeVaults is a simpler, real-time, invite-only feedback widget with more projects at a lower entry price. See the honest comparison.",
+        "Looking for a Usersnap alternative? VibeVaults is a simpler, real-time, private-by-default feedback widget with more projects at a lower entry price. See the honest comparison.",
     hubBlurb:
-        "A feedback-management platform with a public upvote board and 50+ integrations vs a simpler, real-time, invite-only widget.",
+        "A feedback-management platform with a public upvote board and 50+ integrations vs a simpler, real-time, private-by-default widget.",
     heroKicker: "VibeVaults vs Usersnap",
     heroTitle: "A simpler Usersnap alternative, focused on the client conversation",
     heroSubtitle:
@@ -295,7 +314,7 @@ export const usersnapComparison: ComparisonData = {
         "You are a product or QA team collecting feedback from your own users, with a public upvote board, micro-surveys, a mobile SDK and 50+ integrations.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "€49/mo" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "No account; widget or browser extension" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; widget or browser extension" },
         { label: "Console logs captured", vibevaults: true, competitor: true },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Jira/Linear 2-way, Slack, 50+" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "2 to 50 by tier" },
@@ -315,8 +334,8 @@ export const usersnapComparison: ComparisonData = {
             body: "Each piece of feedback opens a live thread on the exact spot on the site, and you reply in real time in the same widget the client is already using. Usersnap is built to organize and route feedback; VibeVaults keeps it a direct conversation.",
         },
         {
-            title: "Invite-only out of the box",
-            body: "VibeVaults is invite-only by default: each client gets a per-device link and nobody else sees the widget, with zero setup. Usersnap's widget is open to everyone by default, and restricting it to logged-in users means passing user IDs in the snippet code.",
+            title: "Private out of the box",
+            body: "VibeVaults is private by default: only people you invite or send the review link to see the widget, with zero setup. Usersnap's widget is open to everyone by default, and restricting it to logged-in users means passing user IDs in the snippet code.",
         },
         {
             title: "More projects at a lower entry price",
@@ -330,11 +349,11 @@ export const usersnapComparison: ComparisonData = {
     faqs: [
         {
             question: "Is VibeVaults a good Usersnap alternative?",
-            answer: "Yes, if you want a real-time, invite-only feedback conversation on the live site, a lower entry price, and less to configure. Usersnap is the stronger choice if you need a public upvote board, micro-surveys, or 50+ integrations for a product or QA team.",
+            answer: "Yes, if you want a real-time, private feedback conversation on the live site, a lower entry price, and less to configure. Usersnap is the stronger choice if you need a public upvote board, micro-surveys, or 50+ integrations for a product or QA team.",
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults or Usersnap have a free tier?",
@@ -354,6 +373,7 @@ export const usersnapComparison: ComparisonData = {
 export const atarimComparison: ComparisonData = {
     slug: "atarim-alternative",
     competitorName: "Atarim",
+    bestFor: "WordPress and Duda agencies that want AI help across their sites",
     metaTitle: "Atarim Alternative for Agencies: VibeVaults vs Atarim",
     metaDescription:
         "Looking for an Atarim alternative? VibeVaults is a focused client feedback widget from $29/mo with no AI credits to manage. See the honest comparison.",
@@ -369,7 +389,7 @@ export const atarimComparison: ComparisonData = {
         "You want AI specialists running work across your sites, such as site reviews and reports, and a deep connection to WordPress or Duda.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$67/mo (free plan exists)" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "Toolbar on the site, nothing to install" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Toolbar on the site, nothing to install" },
         { label: "Console logs captured", vibevaults: true, competitor: false },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "WordPress, Duda and 100+ tools via MCP" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "1 on Free; up to 1,000 on Pro" },
@@ -408,7 +428,7 @@ export const atarimComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults use AI credits?",
@@ -428,6 +448,7 @@ export const atarimComparison: ComparisonData = {
 export const pastelComparison: ComparisonData = {
     slug: "pastel-alternative",
     competitorName: "Pastel",
+    bestFor: "Simple link-based reviews and approvals, with a free plan",
     metaTitle: "Pastel Alternative for Agencies: VibeVaults vs Pastel",
     metaDescription:
         "Looking for a Pastel alternative? VibeVaults runs on the real site through one script tag, with real-time threads and console logs on every plan. See the honest comparison.",
@@ -443,7 +464,7 @@ export const pastelComparison: ComparisonData = {
         "You want to paste a link and start with nothing to install, you need simple approvals, or you want a free plan for occasional reviews.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$35/mo (free plan exists)" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "Shared link, no account" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Shared link, no account" },
         { label: "Console logs captured", vibevaults: true, competitor: false },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Trello, Asana, Jira, ClickUp on Team ($119/mo)" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "3 canvases on Pro; unlimited on Team" },
@@ -483,7 +504,7 @@ export const pastelComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Do I need to install anything?",
@@ -503,11 +524,12 @@ export const pastelComparison: ComparisonData = {
 export const ruttlComparison: ComparisonData = {
     slug: "ruttl-alternative",
     competitorName: "Ruttl",
+    bestFor: "Freelancers on a budget, and teams that also review mobile apps",
     metaTitle: "Ruttl Alternative for Agencies: VibeVaults vs Ruttl",
     metaDescription:
         "Looking for a Ruttl alternative? VibeVaults is a flat-priced, real-time client feedback widget with console logs on every plan. See the honest comparison.",
     hubBlurb:
-        "A per-user review tool for websites and mobile apps vs a flat-priced, invite-only widget with real-time threads.",
+        "A per-user review tool for websites and mobile apps vs a flat-priced, private-by-default widget with real-time threads.",
     heroKicker: "VibeVaults vs Ruttl",
     heroTitle: "A focused Ruttl alternative for client review",
     heroSubtitle:
@@ -518,7 +540,7 @@ export const ruttlComparison: ComparisonData = {
         "You want to start on a free plan, review mobile apps as well as websites, or connect Trello, Slack, Asana or Jira today.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$18/user/mo (free plan exists)" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "Shareable link, no sign-up" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Shareable link, no sign-up" },
         { label: "Console logs captured", vibevaults: true, competitor: false },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Trello, Slack, Asana, Jira; all on Pro" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "1 on Basic; unlimited on Pro" },
@@ -539,8 +561,8 @@ export const ruttlComparison: ComparisonData = {
             body: "Each piece of feedback opens a live thread on the exact spot, and you reply in real time in the same widget the client is already using.",
         },
         {
-            title: "Invite-only by design",
-            body: "Each client gets a per-device link and uninvited visitors see nothing, with zero setup, so the feedback stays private to the people you chose.",
+            title: "Private by default",
+            body: VV_PRIVATE_BODY,
         },
         {
             title: "Console logs on every plan",
@@ -558,7 +580,7 @@ export const ruttlComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults have a free plan like Ruttl?",
@@ -578,6 +600,7 @@ export const ruttlComparison: ComparisonData = {
 export const feedbucketComparison: ComparisonData = {
     slug: "feedbucket-alternative",
     competitorName: "Feedbucket",
+    bestFor: "Agencies that sync every client report into their project tool",
     metaTitle: "Feedbucket Alternative for Agencies: VibeVaults vs Feedbucket",
     metaDescription:
         "Looking for a Feedbucket alternative? VibeVaults starts at $29/mo, with console logs on every plan and 10 team members on Pro. See the honest comparison.",
@@ -593,7 +616,7 @@ export const feedbucketComparison: ComparisonData = {
         "Your team works out of Jira, Linear, Trello or similar, and you want every piece of client feedback synced there from the first plan.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$49/mo" },
-        { label: "Client setup", vibevaults: "Invite link, no account, no extension", competitor: "Widget, no account" },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Widget, no account" },
         { label: "Console logs captured", vibevaults: true, competitor: "Business plan and up ($89/mo)" },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Jira, Linear, Trello, Slack and more on every plan" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "Unlimited on every plan" },
@@ -621,8 +644,8 @@ export const feedbucketComparison: ComparisonData = {
             body: "At $49/month, VibeVaults Pro fits 10 team members with unlimited projects. Feedbucket Pro fits 2 at the same price.",
         },
         {
-            title: "Invite-only by design",
-            body: "Each client gets a per-device link and uninvited visitors see nothing, with zero setup, so the feedback stays private to the people you chose.",
+            title: "Private by default",
+            body: VV_PRIVATE_BODY,
         },
     ],
     faqs: [
@@ -632,7 +655,7 @@ export const feedbucketComparison: ComparisonData = {
         },
         {
             question: "Do my clients need an account or a browser extension?",
-            answer: "No. Clients click a single invite link, once per device, and the widget appears on the site. They never create an account or install an extension, and uninvited visitors see nothing because VibeVaults is invite-only by design.",
+            answer: VV_CLIENT_ACCESS_ANSWER,
         },
         {
             question: "Does VibeVaults integrate with Jira or Trello?",
@@ -659,3 +682,12 @@ export const allComparisons: ComparisonData[] = [
     ruttlComparison,
     feedbucketComparison,
 ];
+
+/** A row's value for one tool, by its label (all comparisons share the same labels). */
+export function compareValue(data: ComparisonData, label: string, side: "vibevaults" | "competitor"): CompareValue {
+    const row = data.rows.find((r) => r.label === label);
+    return row ? row[side] : "";
+}
+
+/** The listicle that ranks every tool above on one page. Linked from the compare pages, footer, sitemap and llms.txt. */
+export const BEST_TOOLS_PATH = "/best-website-feedback-tools";

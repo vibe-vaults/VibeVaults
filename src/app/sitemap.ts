@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { allComparisons } from '@/lib/compare-data'
+import { allComparisons, BEST_TOOLS_PATH } from '@/lib/compare-data'
 import { docsPages } from '@/lib/docs-data'
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,6 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.7,
+        },
+        {
+            url: `${baseUrl}${BEST_TOOLS_PATH}`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
         },
         ...allComparisons.map((c) => ({
             url: `${baseUrl}/compare/${c.slug}`,

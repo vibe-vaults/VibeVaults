@@ -17,10 +17,10 @@ import { DetailsFaq } from "@/components/landing/details-faq";
 import { ClosingCta } from "@/components/landing/closing-cta";
 import { HeroCtas } from "@/components/landing/hero-ctas";
 import { ZoomableImage } from "@/components/zoomable-image";
-import { allComparisons } from "@/lib/compare-data";
+import { allComparisons, BEST_TOOLS_PATH } from "@/lib/compare-data";
 import type { ComparisonData, CompareValue } from "@/lib/compare-data";
 
-function Cell({ value }: { value: CompareValue }) {
+export function Cell({ value }: { value: CompareValue }) {
     if (value === true) return <Check className="w-5 h-5 text-green-500 mx-auto" aria-label="Yes" />;
     if (value === false) return <X className="w-5 h-5 text-gray-300 mx-auto" aria-label="No" />;
     return <span className="text-sm text-gray-700">{value}</span>;
@@ -234,6 +234,12 @@ export function ComparisonPage({ data }: { data: ComparisonData }) {
                             </Link>
                         ))}
                 </div>
+                <p className="mt-10 text-center text-gray-500">
+                    Or see them all side by side:{" "}
+                    <Link href={BEST_TOOLS_PATH} className="font-semibold text-primary hover:underline">
+                        the best website feedback tools in 2026
+                    </Link>
+                </p>
             </section>
 
             <DetailsFaq title={`${data.competitorName} alternative FAQ`} faqs={data.faqs} />

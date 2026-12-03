@@ -23,6 +23,7 @@ const productLinks = [
     { href: "/#how-it-works", label: "How it works" },
     { href: "/pricing", label: "Pricing" },
     { href: "/compare", label: "Compare" },
+    { href: "/best-website-feedback-tools", label: "Best feedback tools" },
     { href: "/framer", label: "For Framer sites" },
     { href: "/framer/client-sign-off", label: "Framer sign-off guide" },
 ];
