@@ -2096,10 +2096,18 @@
     //      (`material-icons-outlined` ...) rendered as clipped raw text ("de").
     //   2. `<mat-icon fontIcon="menu">`, whose glyph comes from
     //      `::before { content: attr(fontIcon) }`, vanished entirely.
+    //   3. A font stack with a fallback, `"Material Icons", sans-serif` (the
+    //      same agency's self-hosted font), even with the default class:
+    //      snapdom (3.8.3) strips quotes off both ends of the whole stack,
+    //      leaving the invalid `Material Icons", sans-serif`, so its canvas
+    //      drew the ligature name in sans-serif, squeezed into the icon box.
     // This snapdom plugin runs on the clone, before snapdom's own icon pass:
-    // case 1 just opts the clone into that pass; case 2 has no text for the
-    // pass to read, so the glyph is drawn here from the live, already-loaded
-    // font and the clone's ::before is suppressed. The live page is untouched.
+    // case 1 just opts the clone into that pass; cases 2 and 3 are drawn here
+    // from the live, already-loaded font (case 2 also suppresses the clone's
+    // ::before, case 3 drops the classes snapdom's pass selects on). Our own
+    // drawing ignores font-variation-settings, so single-family stacks stay
+    // with snapdom, which handles Material Symbols' FILL axis. The live page
+    // is untouched.
     const ICON_FONT_RE = /material\s*(icons|symbols)/i;
     const ICON_LIGATURE_RE = /^[a-z0-9_]{1,40}$/i;
     const SNAPDOM_ICON_SELECTOR = '.material-icons, [class*="material-symbols"]';
@@ -2133,6 +2141,11 @@
       const attr = /^attr\(\s*([\w-]+)\s*\)$/i.exec(content || '');
       return attr ? el.getAttribute(attr[1]) : null;
     };
+    const removeSnapdomIconClasses = (el) => {
+      for (const c of Array.from(el.classList)) {
+        if (c === 'material-icons' || c.startsWith('material-symbols')) el.classList.remove(c);
+      }
+    };
     const ligatureIconPlugin = {
       name: 'vv-ligature-icons',
       async afterClone(ctx) {
@@ -2142,8 +2155,16 @@
           try {
             const ownText = (orig.textContent || '').trim();
             if (ownText) {
-              if (ICON_LIGATURE_RE.test(ownText) && !clone.matches(SNAPDOM_ICON_SELECTOR)
-                && ICON_FONT_RE.test(getComputedStyle(orig).fontFamily)) {
+              if (!ICON_LIGATURE_RE.test(ownText)) continue;
+              const cs = getComputedStyle(orig);
+              if (!ICON_FONT_RE.test(cs.fontFamily)) continue;
+              if (cs.fontFamily.includes(',')) {
+                // Case 3: snapdom would mangle the font stack, so draw the
+                // glyph here and keep the clone out of snapdom's icon pass.
+                clone.textContent = '';
+                clone.appendChild(await rasterizeIconGlyph(ownText, cs));
+                removeSnapdomIconClasses(clone);
+              } else if (!clone.matches(SNAPDOM_ICON_SELECTOR)) {
                 clone.classList.add('material-icons');
               }
               continue;
