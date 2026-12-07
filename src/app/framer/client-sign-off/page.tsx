@@ -98,6 +98,14 @@ export default function FramerClientSignOffPage() {
                             off&rdquo; stops being a mystery. The full install steps are in the{" "}
                             <Link href="/docs/quick-start">quick start</Link>.
                         </p>
+                        <h3>Put it in your contract</h3>
+                        <p>
+                            A tool only helps if the client actually uses it. Add one line to your proposal or contract:
+                            feedback counts once it is pinned on the site. When a change request still arrives by email
+                            or WhatsApp, don&apos;t copy it over yourself. Reply with &ldquo;Could you pin that on the
+                            site so the whole team can see it?&rdquo; Because the rule was agreed before the first round,
+                            the reply reads as a reminder, not a complaint.
+                        </p>
 
                         <h2 id="round-brief">2. Send a short brief before every round</h2>
                         <p>
@@ -216,7 +224,10 @@ export default function FramerClientSignOffPage() {
 
                         <h2 id="short-version">The short version</h2>
                         <ol>
-                            <li>Put a review tool on the published Framer site; invite the client by link.</li>
+                            <li>
+                                Put a review tool on the published Framer site, invite the client by link, and write
+                                &ldquo;feedback counts once it&apos;s pinned&rdquo; into the contract.
+                            </li>
                             <li>Send a brief before each round: focus, who decides, deadline.</li>
                             <li>Run two or three rounds: structure, content, polish.</li>
                             <li>Everyone comments; one named person settles disagreements.</li>
