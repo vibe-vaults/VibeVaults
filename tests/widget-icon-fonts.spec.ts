@@ -10,6 +10,10 @@
  *      came out as clipped raw text.
  *   2. `<mat-icon fontIcon="menu">`, drawn by `::before { content: attr() }`,
  *      vanished. Firefox also reports that content as an unresolved `attr(x)`.
+ *   3. A font stack with a fallback (`"Material Icons", sans-serif`), even
+ *      with the default class: snapdom mangles the quotes and draws the
+ *      ligature name as text, so the plugin draws it and hides it from
+ *      snapdom's pass.
  *
  * The fix is a snapdom `afterClone` plugin in widget.js. This spec extracts the
  * real block and runs it against a fake clone map in a browser page. It stays
@@ -37,6 +41,7 @@ const PAGE = `<!doctype html><html><head><style>
   @font-face { font-family: 'Material Icons Outlined'; src: local('vv-not-installed'); }
   .material-icons { font-family: 'Material Icons'; }
   .material-icons-outlined { font-family: 'Material Icons Outlined'; }
+  .material-icons.fallback-stack { font-family: 'Material Icons', sans-serif; }
   .mat-icon { display: inline-block; width: 24px; height: 24px; font-size: 24px; }
   .mat-icon.mat-ligature-font[fontIcon]::before { content: attr(fontIcon); }
 </style></head><body>
@@ -44,6 +49,7 @@ const PAGE = `<!doctype html><html><head><style>
   <mat-icon id="outlined" class="mat-icon material-icons-outlined mat-ligature-font">delete</mat-icon>
   <mat-icon id="font-icon" class="mat-icon material-icons mat-ligature-font" fonticon="menu"></mat-icon>
   <mat-icon id="font-icon-outlined" class="mat-icon material-icons-outlined mat-ligature-font" fonticon="delete"></mat-icon>
+  <mat-icon id="fallback-stack" class="mat-icon material-icons fallback-stack mat-ligature-font">expand_more</mat-icon>
   <span id="prose" class="material-icons-outlined">two words</span>
   <p id="plain">home</p>
 </body></html>`;
@@ -89,6 +95,12 @@ test.describe('widget screenshot: ligature icon fonts', () => {
             expect(out[id].classes.split(' ')).toContain('vv-icon-no-before');
         }
         expect(hasSuppressStyle).toBe(true);
+    });
+
+    test('a fallback font stack is drawn by the plugin and kept out of snapdom\'s pass', async ({ page }) => {
+        const { out } = await runPlugin(page);
+        expect(out['fallback-stack'].imgAlt).toBe('expand_more');
+        expect(out['fallback-stack'].classes.split(' ')).not.toContain('material-icons');
     });
 
     test('leaves the default form, prose and non-icon text alone', async ({ page }) => {
