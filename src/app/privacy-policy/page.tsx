@@ -247,7 +247,7 @@ export default function PrivacyPolicy() {
                         Visitors from the EU, EEA, UK, and Switzerland see a consent banner on first visit. You can change your choices at any time via the &ldquo;Cookie preferences&rdquo; link in the footer.
                     </p>
                     <p className="mb-4">
-                        The embedded feedback widget does not set analytics or advertising cookies on our customers&apos; sites. It stores a single access token in the browser&apos;s local storage so an invited person stays signed in to the widget on that device.
+                        The embedded feedback widget does not set analytics or advertising cookies on our customers&apos; sites. It stores a single access token in the browser&apos;s local storage, with a backup copy in the same site&apos;s IndexedDB, so an invited person stays signed in to the widget on that device.
                     </p>
                     <p className="mb-6">
                         We do not use cookies for advertising or third-party tracking.
