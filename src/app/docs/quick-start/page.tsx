@@ -83,6 +83,14 @@ export default function QuickStartDoc() {
                 </p>
 
                 <h2 id="the-first-round">5. Run the first round</h2>
+                <div className="docs-callout">
+                    <p>
+                        <strong>Put it in your contract.</strong> Clients send feedback wherever is easiest for them, so agree
+                        on one channel before the first round. A single line in your proposal, &ldquo;feedback counts once it
+                        is pinned on the site&rdquo;, lets you answer a WhatsApp message with &ldquo;could you pin that?&rdquo;
+                        instead of retyping it yourself.
+                    </p>
+                </div>
                 <p>Once the widget is live for your client, the loop looks like this:</p>
                 <ul>
                     <li>They click the <strong>Feedback</strong> button in the corner of the site.</li>
