@@ -69,6 +69,8 @@ export interface Harness {
     reviewPaused?: boolean;
     /** Extra query params appended to the mount URL (e.g. '&vv_key=x'). */
     extraParams?: string;
+    /** Override for the stubbed GET /api/widget/feedback response (default: `feedback` rows). */
+    feedbackResponse?: { status: number; body: string; contentType: string };
     /** Override for the stubbed POST /api/widget response (default: success). */
     submitResponse?: { status: number; body: string };
     /** Rows the stubbed reply GET returns for any thread. */
@@ -139,6 +141,7 @@ export async function mountWidget(page: Page, opts: Harness): Promise<MountedWid
             });
         }
         if (url.includes('/api/widget/feedback')) {
+            if (opts.feedbackResponse) return route.fulfill(opts.feedbackResponse);
             return route.fulfill({
                 status: 200,
                 contentType: 'application/json',

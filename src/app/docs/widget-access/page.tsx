@@ -6,7 +6,7 @@
  * Sensitive Dependencies:
  * - Must match the token flow in `public/widget.js` and
  *   `src/actions/widget-access.ts` (`?vv_invite=`, `?vv_token=`, `?vv_review=`,
- *   localStorage).
+ *   localStorage with an IndexedDB backup copy).
  * - The /access recovery page it points at must stay public in
  *   `src/lib/supabase/proxy.ts`.
  * - The review-link section mirrors `review-link-card.tsx` and the pause

@@ -79,6 +79,67 @@
     let clientEmail = localStorage.getItem(emailKey) || '';
     let notifyRepliesSetting = localStorage.getItem(prefsKey) !== 'false';
 
+    // --- Token backup (IndexedDB) -------------------------------------------
+    // Main responsibility: keep a second copy of the widget identity (token +
+    // review-link key remap) in this origin's IndexedDB, so a host app that
+    // calls `localStorage.clear()` on login/logout does not silently sign the
+    // reviewer out of the widget (an Angular trial customer lost a fresh token
+    // within minutes this way). localStorage stays the primary, synchronous
+    // store; the backup is only read when the primary copy is missing.
+    //
+    // Sensitive dependencies: clearWidgetIdentity() must delete the backup
+    // too, or a revoked client would be restored on the next load. Every call
+    // is best-effort: no IndexedDB (sandboxed frames, some private modes)
+    // simply means no backup. One shared connection keeps writes and deletes
+    // in call order. Never used by the /demo sandbox, which persists nothing.
+    const IDB_NAME = 'vibevaults-widget';
+    const IDB_STORE = 'identity';
+    let idbConnection = null;
+    const openIdentityDb = () => {
+      if (!idbConnection) {
+        idbConnection = new Promise((resolve) => {
+          try {
+            if (demoBackend || !window.indexedDB) return resolve(null);
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+            req.onblocked = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+      return idbConnection;
+    };
+    // Runs one request against the identity store; resolves its result, or
+    // undefined on any failure.
+    const identityDbRequest = (mode, makeRequest) => openIdentityDb().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(undefined);
+      try {
+        const req = makeRequest(db.transaction(IDB_STORE, mode).objectStore(IDB_STORE));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(undefined);
+      } catch (_) { resolve(undefined); }
+    }));
+    const backupIdentity = () => {
+      if (!widgetToken) return Promise.resolve();
+      const record = { token: widgetToken, apiKey: apiKey !== embedKey ? apiKey : null };
+      return identityDbRequest('readwrite', (store) => store.put(record, embedKey));
+    };
+    const deleteIdentityBackup = () => identityDbRequest('readwrite', (store) => store.delete(embedKey));
+    // Puts a backed-up identity back into localStorage when the host page
+    // wiped it. Returns true when a token was restored.
+    const restoreIdentityFromBackup = async () => {
+      const record = await identityDbRequest('readonly', (store) => store.get(embedKey));
+      if (!record || typeof record.token !== 'string' || !record.token) return false;
+      widgetToken = record.token;
+      localStorage.setItem(tokenKey, widgetToken);
+      if (typeof record.apiKey === 'string' && record.apiKey) {
+        apiKey = record.apiKey;
+        localStorage.setItem(keyMapKey, apiKey);
+      }
+      return true;
+    };
+
     // Bootstrap URL params, all stripped before render so they don't leak
     // via referrer/share:
     //   * vv_invite : workspace_invites.id — exchanged for a token by the server
@@ -130,7 +191,16 @@
       // embed snippet's key instead of a mapping that may itself be dead.
       localStorage.removeItem(keyMapKey);
       apiKey = embedKey;
+      deleteIdentityBackup();
     };
+
+    // A 401/403 only means "this token is dead" when OUR API said so: our
+    // errors are always JSON. A corporate proxy or security filter answering
+    // 403 with its own HTML page must not wipe a valid token, or the reviewer
+    // is signed out with nothing in the console to explain it.
+    const isAuthRejection = (res) =>
+      (res.status === 401 || res.status === 403)
+      && /application\/json/i.test((res.headers && res.headers.get && res.headers.get('content-type')) || '');
 
     let selectedFeedbackId = null;
     let cachedFeedback = [];
@@ -1463,7 +1533,8 @@
 
     // Fetch widget config (project meta + notification prefs + branding flag)
     // for the authenticated identity. 401 means the token has been revoked
-    // or never existed — clear local state and stay hidden.
+    // or never existed — clear local state and stay hidden. A non-JSON answer
+    // (a proxy's error page) fails r.json() and never reaches the clear.
     const loadConfig = () => {
       return widgetFetch(`${API_BASE}?key=${apiKey}`, { headers: authHeaders() })
         .then(r => r.json().then(data => ({ ok: r.ok, status: r.status, data })))
@@ -1535,7 +1606,11 @@
           }
         } catch (_) { /* fall through to config fetch */ }
       }
-      return widgetToken ? loadConfig() : false;
+      if (!widgetToken) await restoreIdentityFromBackup();
+      if (!widgetToken) return false;
+      // Also backfills identities stored before the backup existed.
+      backupIdentity();
+      return loadConfig();
     };
 
     // Embed check: tells the dashboard the snippet is live on this page.
@@ -1593,7 +1668,7 @@
         const res = await widgetFetch(`${API_FEEDBACK}?key=${apiKey}`, { headers: authHeaders() });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          if (res.status === 401 || res.status === 403) {
+          if (isAuthRejection(res)) {
             handleAuthRevocation();
             return;
           }
@@ -1835,7 +1910,7 @@
       try {
         const res = await widgetFetch(`${API_REPLY}?feedbackId=${selectedFeedbackId}&key=${apiKey}`, { headers: authHeaders() });
         if (!res.ok) {
-          if (res.status === 401 || res.status === 403) {
+          if (isAuthRejection(res)) {
             handleAuthRevocation();
             return;
           }
@@ -1962,7 +2037,7 @@
         headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ apiKey, content: text, metadata, notifyReplies })
       });
-      if (res.status === 401 || res.status === 403) {
+      if (isAuthRejection(res)) {
         // A paused review link is a 403 too, but it must not be treated as a
         // revoked token — that would silently log the reviewer out.
         const err = await res.json().catch(() => ({}));
@@ -1973,7 +2048,8 @@
         handleAuthRevocation();
         return { revoked: true };
       }
-      const data = await res.json();
+      // A proxy's HTML error page is not JSON; report it as a plain failure.
+      const data = await res.json().catch(() => ({ error: 'Error sending feedback.' }));
       if (!data.success || !data.feedback_id) {
         return { error: data.error || 'Error sending feedback.' };
       }
@@ -3138,7 +3214,7 @@
             showWidgetToast(err.error || 'Feedback is paused by the project team.');
             return;
           }
-          if (res.status === 401 || res.status === 403) {
+          if (isAuthRejection(res)) {
             handleAuthRevocation();
             return;
           }
