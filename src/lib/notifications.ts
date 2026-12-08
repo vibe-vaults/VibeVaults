@@ -46,6 +46,49 @@ function esc(s: string): string {
  */
 const RECOVERY_FOOTER_LINE = `<br><a href="${BASE_URL}/access" style="color: #718096; text-decoration: underline;">Lost widget access? Request a new link</a>`;
 
+// --- Invite emails: read as personal, not templated ---------------------------
+// A member invite was quarantined by a customer's Microsoft 365 as "High
+// Confidence Phish". Its shape ("You've been invited to join My Workspace",
+// a generic sender, a footer claiming the recipient had notifications enabled)
+// is the shape of fake SharePoint/DocuSign invites. These helpers name the
+// inviter in the sender and subject, skip the never-renamed default workspace
+// name, and say honestly why the email arrived.
+const SENDER_ADDRESS = 'notifications@mail.vibe-vaults.com';
+const DEFAULT_WORKSPACE_NAME = 'My Workspace'; // set by handle_new_workspace_for_user
+
+/** Strips header-breaking characters; subjects and display names are headers. */
+function headerSafe(s: string): string {
+    return s.replace(/[\r\n]+/g, ' ').trim();
+}
+
+/** The inviter as a display name, or null when all we know is an address
+ * (an email address inside a display name is itself a phishing signal). */
+function inviterDisplayName(inviter: string): string | null {
+    const clean = headerSafe(inviter).replace(/["<>\\]/g, '').slice(0, 60).trim();
+    return clean && !clean.includes('@') ? clean : null;
+}
+
+/** `"Gábor Kiss via VibeVaults" <...>`, or the plain sender without a name. */
+function inviteSender(inviter: string): string {
+    const name = inviterDisplayName(inviter);
+    return name ? `"${name} via VibeVaults" <${SENDER_ADDRESS}>` : `VibeVaults <${SENDER_ADDRESS}>`;
+}
+
+/** The workspace name worth showing, or null for the untouched default. */
+function namedWorkspace(workspaceName: string): string | null {
+    const name = headerSafe(workspaceName);
+    return name && name !== DEFAULT_WORKSPACE_NAME ? name : null;
+}
+
+/** One sentence on what VibeVaults is (the approved long one-liner's opening). */
+const INVITE_PRODUCT_LINE = `<p style="margin-bottom: 24px; font-size: 14px; color: #718096;">VibeVaults is a website feedback tool for web agencies, design studios and freelancers.</p>`;
+
+/** Honest footer reason: who invited whom, and that ignoring it is fine. */
+function inviteFooterReason(inviter: string, to: string, workspaceName: string): string {
+    const ws = namedWorkspace(workspaceName);
+    return `You received this because <strong>${esc(inviter)}</strong> invited ${esc(to)}${ws ? ` to <strong>${esc(ws)}</strong>` : ''} on VibeVaults. If you weren't expecting it, you can safely ignore this email.`;
+}
+
 /**
  * The /access recovery line, omitted for guests. Recovery enumerates members
  * (profiles) and invited clients (workspace_invites); a review-link guest has
@@ -602,10 +645,11 @@ export async function sendAgencyReplyNotification({
 
 export async function sendClientInviteNotification({
     to,
+    inviterName,
     workspaceName,
     projects,
     unsubscribeToken
-}: { to: string, workspaceName: string, projects: { name: string, url: string }[], unsubscribeToken?: string }) {
+}: { to: string, inviterName: string, workspaceName: string, projects: { name: string, url: string }[], unsubscribeToken?: string }) {
     try {
         const firstProject = projects[0];
 
@@ -622,11 +666,12 @@ export async function sendClientInviteNotification({
             `).join('')
             : '';
 
+        const ws = namedWorkspace(workspaceName);
         const { data, error } = await resend.emails.send({
-            from: 'VibeVaults <notifications@mail.vibe-vaults.com>',
+            from: inviteSender(inviterName),
             headers: unsubscribeHeaders(unsubscribeToken),
             to,
-            subject: `You've been invited to provide feedback for ${workspaceName}`,
+            subject: `${headerSafe(inviterName)} invited you to give feedback${ws ? ` on ${ws}` : ''} with VibeVaults`,
             html: `
                 <div style="background-color: #fdfdfd; padding: 60px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #2d3748; line-height: 1.6;">
                     <div style="max-width: 540px; margin: 0 auto; background: #ffffff; padding: 48px; border-radius: 16px; border: 1px solid #edf2f7; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
@@ -634,11 +679,13 @@ export async function sendClientInviteNotification({
                         <h2 style="margin: 0 0 20px; color: #1a202c; font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">Feedback Invite</h2>
 
                         <p style="margin-bottom: 24px; font-size: 16px; color: #4a5568;">
-                            You have been invited to provide structural and visual feedback for <strong>${esc(workspaceName)}</strong>.
+                            <strong>${esc(inviterName)}</strong> has invited you to give feedback${ws ? ` on <strong>${esc(ws)}</strong>` : ' on their website'}.
                         </p>
 
+                        ${INVITE_PRODUCT_LINE}
+
                         <p style="margin-bottom: 32px; font-size: 16px; color: #4a5568;">
-                            Click a link below to activate the feedback widget on the corresponding site. The widget will then appear in the bottom right corner, ready to record your notes. Each link activates the widget for this device only — open the link in any other browser or device you want to use.
+                            Click a link below to activate the feedback widget on the corresponding site. The widget will then appear in the bottom right corner, ready to record your notes. Each link activates the widget for this device only. Open the link in any other browser or device you want to use.
                         </p>
 
                         ${projectListHtml ? `
@@ -662,7 +709,7 @@ export async function sendClientInviteNotification({
 
                         <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #f1f5f9;">
                             <p style="font-size: 13px; color: #718096; margin-bottom: 8px;">
-                                You received this because you have notifications enabled.
+                                ${inviteFooterReason(inviterName, to, workspaceName)}
                                 ${unsubscribeFooterLink(unsubscribeToken)}
                                 ${RECOVERY_FOOTER_LINE}
                             </p>
@@ -796,11 +843,12 @@ export async function sendWorkspaceInviteNotification({
     unsubscribeToken
 }: { to: string, inviterName: string, workspaceName: string, inviteLink: string, unsubscribeToken?: string }) {
     try {
+        const ws = namedWorkspace(workspaceName);
         const { data, error } = await resend.emails.send({
-            from: 'VibeVaults <notifications@mail.vibe-vaults.com>',
+            from: inviteSender(inviterName),
             headers: unsubscribeHeaders(unsubscribeToken),
             to,
-            subject: `You've been invited to join ${workspaceName} on VibeVaults`,
+            subject: `${headerSafe(inviterName)} invited you to ${ws ?? 'their team'} on VibeVaults`,
             html: `
                 <div style="background-color: #fdfdfd; padding: 60px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #2d3748; line-height: 1.6;">
                     <div style="max-width: 540px; margin: 0 auto; background: #ffffff; padding: 48px; border-radius: 16px; border: 1px solid #edf2f7; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
@@ -808,11 +856,13 @@ export async function sendWorkspaceInviteNotification({
                         <h2 style="margin: 0 0 20px; color: #1a202c; font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">Workspace Invite</h2>
                         
                         <p style="margin-bottom: 24px; font-size: 16px; color: #4a5568;">
-                            <strong>${esc(inviterName)}</strong> has invited you to join their workspace <strong>${esc(workspaceName)}</strong> on VibeVaults.
+                            <strong>${esc(inviterName)}</strong> has invited you to join ${ws ? `their workspace <strong>${esc(ws)}</strong>` : 'their team'} on VibeVaults.
                         </p>
-                        
+
+                        ${INVITE_PRODUCT_LINE}
+
                         <p style="margin-bottom: 32px; font-size: 16px; color: #4a5568;">
-                            Click the button below to accept the invitation and access the workspace's projects.
+                            Accept the invitation to see the feedback on their projects. You'll sign in with this email address.
                         </p>
                         
                         <div style="margin-top: 32px;">
@@ -824,9 +874,8 @@ export async function sendWorkspaceInviteNotification({
                         
                         <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #f1f5f9;">
                             <p style="font-size: 13px; color: #718096; margin-bottom: 8px;">
-                                You received this because you have notifications enabled.
+                                ${inviteFooterReason(inviterName, to, workspaceName)}
                                 ${unsubscribeFooterLink(unsubscribeToken)}
-                                ${RECOVERY_FOOTER_LINE}
                             </p>
 
                             <p style="font-size: 12px; color: #a0aec0; margin: 0;">
