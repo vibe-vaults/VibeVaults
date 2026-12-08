@@ -147,6 +147,8 @@ export async function POST(req: Request) {
         // the owner can cancel + re-send from the roster, and a silent 200 here
         // used to show "Invite Sent" with nothing in the invitee's inbox.
         let emailSent = true;
+        // Named in the sender, subject and footer of both invite emails.
+        const inviterName = user.user_metadata?.full_name || user.email || 'A colleague';
 
         if (role === 'member') {
             const BASE_URL = process.env.NEXT_PUBLIC_APP_URL!;
@@ -160,7 +162,7 @@ export async function POST(req: Request) {
 
             const { error: emailError } = await sendWorkspaceInviteNotification({
                 to: email,
-                inviterName: user.user_metadata?.full_name || user.email || 'A colleague',
+                inviterName,
                 workspaceName: workspace?.name || 'a workspace',
                 inviteLink,
                 unsubscribeToken: wsUnsubToken
@@ -201,6 +203,7 @@ export async function POST(req: Request) {
 
             const { error: emailError } = await sendClientInviteNotification({
                 to: email,
+                inviterName,
                 workspaceName: workspace?.name || 'a workspace',
                 projects: projectList,
                 unsubscribeToken
