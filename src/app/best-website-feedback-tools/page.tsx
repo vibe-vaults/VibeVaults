@@ -31,6 +31,7 @@ import {
     allComparisons,
     BEST_TOOLS_PATH,
     compareValue,
+    CONSOLE_NOT_LISTED,
     type CompareValue,
     type ComparisonData,
 } from "@/lib/compare-data";
@@ -105,9 +106,15 @@ const freePlanTools = allComparisons
     .map((c) => c.competitorName);
 const consoleAll = ["VibeVaults", ...allComparisons.filter((c) => them(c, L.console) === true).map((c) => c.competitorName)];
 const consoleHigherPlans = allComparisons
-    .filter((c) => typeof them(c, L.console) === "string" && them(c, L.console) !== "")
+    .filter((c) => {
+        const value = them(c, L.console);
+        return typeof value === "string" && value !== "" && value !== CONSOLE_NOT_LISTED;
+    })
     .map((c) => `${c.competitorName} (${String(them(c, L.console)).replace(/\s*\(([^)]*)\)/, ", $1")})`);
-const consoleNone = allComparisons.filter((c) => them(c, L.console) === false).map((c) => c.competitorName);
+/** Plans that don't list it (CONSOLE_NOT_LISTED) and plain crosses: in both cases our own trial found none. */
+const consoleNone = allComparisons
+    .filter((c) => them(c, L.console) === false || them(c, L.console) === CONSOLE_NOT_LISTED)
+    .map((c) => c.competitorName);
 const listJoin = (names: string[]) =>
     names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
@@ -126,7 +133,7 @@ const faqs: FaqItem[] = [
     },
     {
         question: "Do clients need an account to leave feedback?",
-        answer: "Not with most modern tools. VibeVaults, BugHerd, Marker.io, Userback, Usersnap, Pastel, Ruttl and Feedbucket all let clients comment without an account, though some ask for a browser extension on live sites. The Client setup column in the table shows what each tool needs.",
+        answer: "Not with most modern tools. VibeVaults, BugHerd, Marker.io, Userback, Usersnap, Pastel, Ruttl and Feedbucket all let clients comment without an account, though some use a browser extension on sites where their script isn't installed. The Client setup column in the table shows what each tool needs.",
     },
     {
         question: "Is there a free website feedback tool?",
@@ -134,7 +141,7 @@ const faqs: FaqItem[] = [
     },
     {
         question: "Which tools capture console logs with each report?",
-        answer: `In our checks, ${listJoin(consoleAll)} capture console logs on every plan. ${listJoin(consoleHigherPlans)} include them on higher plans only. For ${listJoin(consoleNone)} we found no console capture when we tried them.`,
+        answer: `In our checks, ${listJoin(consoleAll)} capture console logs on every plan. ${listJoin(consoleHigherPlans)} include them on higher plans only. ${listJoin(consoleNone)} don't list console logs in their plans, and we found none when we tried them.`,
     },
 ];
 
@@ -325,8 +332,8 @@ export default function BestWebsiteFeedbackToolsPage() {
                     </h2>
                     <p className="text-gray-600 leading-relaxed">
                         Prices are the lowest monthly paid plan, from each tool&apos;s own pricing page in November 2026.
-                        Features like console capture were checked in our own trials; where we write that a tool has no
-                        console capture, we looked for it and did not find it. We update this page when a tool changes its
+                        Features like console capture were checked against the plans and in our own trials; a cross means the
+                        plans don&apos;t list it and we did not find it when we looked. We update this page when a tool changes its
                         plans. Spotted something out of date? Write to us and we&apos;ll fix it.
                     </p>
                     <div className="mt-8">
