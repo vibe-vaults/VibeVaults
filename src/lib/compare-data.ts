@@ -5,7 +5,10 @@
  * change updates every page at once. All page copy lives here so pages
  * stay data-driven and easy to edit without touching layout.
  * Sensitive Dependencies: Competitor pricing/features were verified from the
- * competitors' own pricing pages in November 2026. Re-verify before major edits; the
+ * competitors' own pricing pages in November 2026 (BugHerd again in December 2026,
+ * plus its own Dec 10 webinar for the trial length and hosted prototypes).
+ * Re-verify before major edits, and read the top plan's feature list, not just
+ * a trial: BugHerd's console logs exist only on Premium and a trial missed them. The
  * comparison must stay factual (nominative fair use). Never add fabricated
  * testimonials or attributed quotes.
  */
@@ -59,6 +62,14 @@ const VV_CLIENT_ACCESS_ANSWER =
 const VV_PRIVATE_BODY =
     "Clients join through an email invite or one shareable review link, with nothing to install. Visitors without an invite or the link see nothing at all, so the feedback surface stays private to the people you chose.";
 
+/**
+ * For a tool whose plans don't mention console logs while its own site hints at
+ * them somewhere else, so a plain cross would claim more than we know (Dec 2026:
+ * Atarim's homepage example says "console log attached", and Ruttl's retired
+ * bug-tracking page offered console logs).
+ */
+export const CONSOLE_NOT_LISTED = "Not listed in its plans";
+
 export const bugherdComparison: ComparisonData = {
     slug: "bugherd-alternative",
     competitorName: "BugHerd",
@@ -78,18 +89,19 @@ export const bugherdComparison: ComparisonData = {
         "Your team runs on a bug tracker and wants client feedback as tickets on a kanban board, synced with 20+ tools, plus extras like video feedback and a public feedback mode.",
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$50/mo" },
-        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; browser extension for live sites" },
-        { label: "Console logs captured", vibevaults: true, competitor: false },
+        { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "No account; script tag or browser extension" },
+        { label: "Console logs captured", vibevaults: true, competitor: "Premium plan ($150/mo)" },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "20+; Jira and Linear from Premium ($150/mo)" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "Unlimited (all plans)" },
         { label: "Team members included", vibevaults: "3 on Starter; 10 on Pro ($49/mo)", competitor: "10 on Studio ($80/mo)" },
         { label: "AI agent access (MCP)", vibevaults: true, competitor: true },
-        { label: "Free trial", vibevaults: "14 days, no card", competitor: "Free trial" },
+        { label: "Free trial", vibevaults: "14 days, no card", competitor: "7 days" },
     ],
     competitorWins: [
         "20+ integrations (Jira, Trello, Asana, ClickUp, GitHub, Linear, Slack) if your workflow lives in a bug tracker. Jira, Linear, Asana and ClickUp need the Premium plan.",
         "A kanban task board for teams that manage feedback as a formal backlog.",
-        "Extra capture modes like video feedback and inline text-edit suggestions.",
+        "Extra capture modes like video feedback, inline text-edit suggestions and, on Premium, session replay.",
+        "Hosted prototypes: share an AI-made design by link, with versions and no script to install.",
         "A public feedback mode for collecting input from any anonymous visitor (VibeVaults shows its widget only to people you invite or send the review link to).",
         "Years of maturity, a large user base, and an established track record.",
     ],
@@ -107,18 +119,18 @@ export const bugherdComparison: ComparisonData = {
             body: "Every plan includes unlimited clients and unlimited feedback, with no per-seat client fees. Ten team members cost $49/mo on VibeVaults Pro versus $80/mo on BugHerd Studio.",
         },
         {
-            title: "No browser extension, private by default",
+            title: "Private by default",
             body: VV_PRIVATE_BODY,
         },
         {
-            title: "Console logs on every report",
-            body: "Alongside the screenshot and browser context, VibeVaults captures the console logs on every plan, so “it’s broken” arrives with the technical detail your developers actually need. We found no console capture when we tried BugHerd.",
+            title: "Console logs on every plan",
+            body: "Alongside the screenshot and browser context, VibeVaults captures the console logs with every report, so “it’s broken” arrives with the technical detail your developers actually need. BugHerd includes console logs only on its Premium plan, at $150/mo.",
         },
     ],
     faqs: [
         {
             question: "Is VibeVaults a good BugHerd alternative?",
-            answer: "Yes, if your priority is a simple, real-time feedback conversation with clients on live sites rather than a full kanban bug tracker. VibeVaults includes unlimited clients on every plan, needs no browser extension, and costs less for the same team size. If you depend on deep Jira/Trello integrations or a formal backlog board, BugHerd is the stronger fit.",
+            answer: "Yes, if your priority is a simple, real-time feedback conversation with clients on live sites rather than a full kanban bug tracker. VibeVaults includes unlimited clients and console logs on every plan, and costs less for the same team size. If you depend on deep Jira/Trello integrations or a formal backlog board, BugHerd is the stronger fit.",
         },
         {
             question: "Do my clients need an account or a browser extension?",
@@ -390,7 +402,7 @@ export const atarimComparison: ComparisonData = {
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$67/mo (free plan exists)" },
         { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Toolbar on the site, nothing to install" },
-        { label: "Console logs captured", vibevaults: true, competitor: false },
+        { label: "Console logs captured", vibevaults: true, competitor: CONSOLE_NOT_LISTED },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "WordPress, Duda and 100+ tools via MCP" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "1 on Free; up to 1,000 on Pro" },
         { label: "Team members included", vibevaults: "3 on Starter; 10 on Pro ($49/mo)", competitor: "Up to 100 seats on Pro" },
@@ -418,7 +430,7 @@ export const atarimComparison: ComparisonData = {
         },
         {
             title: "Console logs on every plan",
-            body: "VibeVaults captures console logs with the screenshot and browser context on every plan. We found no console capture when we tried Atarim.",
+            body: "VibeVaults captures console logs with the screenshot and browser context on every plan. Atarim doesn't list console logs in its plans, and we found none when we tried it.",
         },
     ],
     faqs: [
@@ -541,7 +553,7 @@ export const ruttlComparison: ComparisonData = {
     rows: [
         { label: "Starting price", vibevaults: "$29/mo", competitor: "$18/user/mo (free plan exists)" },
         { label: "Client setup", vibevaults: VV_CLIENT_SETUP, competitor: "Shareable link, no sign-up" },
-        { label: "Console logs captured", vibevaults: true, competitor: false },
+        { label: "Console logs captured", vibevaults: true, competitor: CONSOLE_NOT_LISTED },
         { label: "Native integrations (Jira, Trello, GitHub…)", vibevaults: "On roadmap", competitor: "Trello, Slack, Asana, Jira; all on Pro" },
         { label: "Projects included", vibevaults: "10 on Starter ($29/mo); unlimited on Pro", competitor: "1 on Basic; unlimited on Pro" },
         { label: "Team members included", vibevaults: "3 on Starter; 10 on Pro ($49/mo)", competitor: "Priced per user, up to 50 on Pro" },
@@ -566,7 +578,7 @@ export const ruttlComparison: ComparisonData = {
         },
         {
             title: "Console logs on every plan",
-            body: "VibeVaults captures console logs with the screenshot and browser context on every plan. We found no console capture when we tried Ruttl.",
+            body: "VibeVaults captures console logs with the screenshot and browser context on every plan. Ruttl doesn't list console logs in its plans, and we found none when we tried it.",
         },
         {
             title: "A flat price, not per user",
